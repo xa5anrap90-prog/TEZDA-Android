@@ -1,0 +1,35 @@
+name: Build TEZDA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q TEZDA_ANDROID_APK_LOYIHA.zip -d extracted
+
+      - name: Build APK
+        run: |
+          cd extracted/TEZDA_ANDROID_PROJECT
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TEZDA-APK
+          path: extracted/TEZDA_ANDROID_PROJECT/app/build/outputs/apk/debug/app-debug.apk
